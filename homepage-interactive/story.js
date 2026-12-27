@@ -21,7 +21,8 @@ new ResizeObserver(layout).observe(arc)
 layout()
 function select(n){
  cancelAnimationFrame(frame)
- const focus=pins.includes(document.activeElement)
+ const focus=pins.includes(document.activeElement)||document.activeElement===arc
+ if(focus){arc.tabIndex=-1;arc.focus({preventScroll:true})}
  step=n
  const i=wrap(n),p=pins[i],slug=p.dataset.slug
  pins.forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);photos[k].classList.toggle('chosen',k===i)})
@@ -33,22 +34,25 @@ function select(n){
   const u=reduce.matches?1:Math.min(1,(now-start)/480)
   draw(from+(step-from)*u*u*(3-2*u))
   if(u<1)frame=requestAnimationFrame(tick)
-  else if(focus&&pins.includes(document.activeElement))p.focus({preventScroll:true})
+  else if(focus&&document.activeElement===arc)p.focus({preventScroll:true})
  }
  tick(start)
 }
 pins.forEach((b,i)=>b.onclick=e=>{if(!e.detail)select(step+wrap(i-step+2)-2)})
 all('.arrows button').forEach((b,i)=>b.onclick=()=>select(step+(i?1:-1)))
 arc.onkeydown=e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
  if(!e.key.startsWith('Arrow'))return
  e.preventDefault();select(step+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))
 }
 arc.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||e.target.closest('.arrows,a'))return
+ arc.setPointerCapture(e.pointerId)
  drag={x:e.clientX,y:e.clientY,id:e.pointerId,pin:pins.indexOf(e.target.closest('button')),delta:0}
 }
 arc.onpointermove=e=>{
  if(!drag||e.pointerId!==drag.id)return
+ if(!e.buttons){drag=null;select(step);return}
  const d=small.matches?drag.x-e.clientX:drag.y-e.clientY
  if(!drag.active&&Math.abs(d)<7)return
  drag.active=true;arc.setPointerCapture(e.pointerId);cancelAnimationFrame(frame)
@@ -87,3 +91,11 @@ function setMenu(open){
  if(open)menu.querySelector('a').focus({preventScroll:true})
  else trigger.focus({preventScroll:true})
 }
+
+function placeChat(){
+ const chat=one('#chat')
+ if(small.matches)one('.portrait').append(chat)
+ else one('#up').before(chat)
+}
+small.addEventListener('change',placeChat)
+placeChat()

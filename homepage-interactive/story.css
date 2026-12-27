@@ -42,3 +42,6 @@ header .header__offcanvas-menu.open{visibility:visible;opacity:1;pointer-events:
 
 #chat{position:fixed;z-index:5;right:15px;bottom:100px;width:48px;height:48px;display:grid;place-items:center;background:#32cd32;border-radius:50%;box-shadow:0 5px 20px #0002}
 #up{right:10px;opacity:.6;border-radius:2px;padding:8px}#up svg{width:16px;height:16px;fill:white}
+
+@media(max-width:749px){body .portrait #chat,body:has(#up:not([hidden])) .portrait #chat{position:absolute;bottom:16px;right:16px}}
+.arc:focus{outline:none!important}
