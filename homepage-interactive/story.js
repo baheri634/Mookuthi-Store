@@ -2,11 +2,11 @@ const one=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const arc=one('.arc'),pins=all('.arc>button'),photos=all('.portrait img')
 const small=matchMedia('(max-width:749px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 let step=0,pos=0,frame,drag,w,h,size
-const wrap=n=>(n%4+4)%4
+const wrap=n=>(n%6+6)%6
 function draw(n){
  pos=n
  pins.forEach((pin,i)=>{
-  const d=wrap(i-n+2)-2, t=Math.abs(d), a=d*(small.matches?1.03:1.22)
+  const d=wrap(i-n+3)-3, t=Math.abs(d), a=d*(small.matches?1.03:1.22)
   const x=w*(small.matches?.5+.45*Math.sin(a):-.01+.57*Math.cos(a))
   const y=h*(small.matches?1.085-.775*Math.cos(a):.5+.45*Math.sin(a))
   const scale=1-(small.matches?.53:.68)*Math.min(1,t)
@@ -26,9 +26,9 @@ function select(n){
  step=n
  const i=wrap(n),p=pins[i],slug=p.dataset.slug
  pins.forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);photos[k].classList.toggle('chosen',k===i)})
- one('.legend h1').textContent=p.getAttribute('aria-label')
- one('.legend a').href='https://mookuthi.com/collections/'+slug
- one('.legend a').textContent='Explore '+slug[0].toUpperCase()+slug.slice(1)
+ one('.legend h2').textContent=p.getAttribute('aria-label')
+ one('.legend a').href=one('.portrait').href=p.dataset.url
+ one('.legend p').textContent=p.dataset.price
  const from=pos,start=performance.now()
  function tick(now){
   const u=reduce.matches?1:Math.min(1,(now-start)/480)
@@ -38,7 +38,7 @@ function select(n){
  }
  tick(start)
 }
-pins.forEach((b,i)=>b.onclick=e=>{if(!e.detail)select(step+wrap(i-step+2)-2)})
+pins.forEach((b,i)=>b.onclick=e=>{if(!e.detail&&i===wrap(step))location.assign(b.dataset.url);else if(!e.detail)select(step+wrap(i-step+3)-3)})
 all('.arrows button').forEach((b,i)=>b.onclick=()=>select(step+(i?1:-1)))
 arc.onkeydown=e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
@@ -63,13 +63,14 @@ arc.onpointerup=e=>{
  if(!drag)return
  const {active,delta,pin}=drag;drag=null
  if(active)select(step+(Math.abs(delta)>.16?Math.sign(delta):0))
- else if(pin>=0)select(step+wrap(pin-step+2)-2)
+ else if(pin===wrap(step))location.assign(pins[pin].dataset.url)
+ else if(pin>=0)select(step+wrap(pin-step+3)-3)
 }
 arc.onpointercancel=()=>{if(drag?.active)select(step);drag=null}
 let last=-1000
 arc.addEventListener('wheel',e=>{
  const d=Math.sign(e.deltaY)
- if(!d||e.ctrlKey||small.matches||scrollY>40||wrap(step)+d<0||wrap(step)+d>3)return
+ if(!d||e.ctrlKey||small.matches||arc.getBoundingClientRect().top>150||arc.getBoundingClientRect().bottom<innerHeight*.65||wrap(step)+d<0||wrap(step)+d>5)return
  e.preventDefault()
  if(performance.now()-last>480){select(step+d);last=performance.now()}
 },{passive:false})
@@ -92,10 +93,23 @@ function setMenu(open){
  else trigger.focus({preventScroll:true})
 }
 
-function placeChat(){
- const chat=one('#chat')
- if(small.matches)one('.portrait').append(chat)
- else one('#up').before(chat)
-}
-small.addEventListener('change',placeChat)
-placeChat()
+let review=0
+const quotes=all('.reviews figure'),reel=one('.reel-viewport')
+all('.reviews button').forEach((b,i)=>b.onclick=()=>{
+ review=(review+(i?1:-1)+quotes.length)%quotes.length
+ quotes.forEach((q,k)=>q.hidden=k!==review)
+ if(!reduce.matches)quotes[review].animate([{opacity:0},{opacity:1}],{duration:400})
+})
+all('.reel-arrow').forEach((b,i)=>{
+ b.disabled=false
+ b.onclick=()=>{
+ const cards=all('.reel-slide'),dx=cards[1].offsetLeft-cards[0].offsetLeft
+ const end=reel.scrollWidth-reel.clientWidth
+ let x=reel.scrollLeft+(i?dx:-dx)
+ if(i&&reel.scrollLeft>=end-2)x=0
+ if(!i&&reel.scrollLeft<2)x=end
+ reel.scrollTo({left:x,behavior:reduce.matches?'instant':'smooth'})
+ }
+})
+new IntersectionObserver(([entry])=>document.body.classList.toggle('turn-on',entry.isIntersecting)).observe(arc)
+
