@@ -1,43 +1,76 @@
 const one=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
-const wheel=one('.wheel'),rotor=one('.spindle'),pins=all('.spindle button'),photos=all('.portrait img')
-let step=0,drag
+const arc=one('.arc'),pins=all('.arc>button'),photos=all('.portrait img')
+const small=matchMedia('(max-width:749px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let step=0,pos=0,frame,drag,w,h,size
+const wrap=n=>(n%4+4)%4
+function draw(n){
+ pos=n
+ pins.forEach((pin,i)=>{
+  const d=wrap(i-n+2)-2, t=Math.abs(d), a=d*(small.matches?1.03:1.22)
+  const x=w*(small.matches?.5+.45*Math.sin(a):-.01+.57*Math.cos(a))
+  const y=h*(small.matches?1.085-.775*Math.cos(a):.5+.45*Math.sin(a))
+  const scale=1-(small.matches?.53:.68)*Math.min(1,t)
+  pin.style.transform='translate('+(x-size/2)+'px,'+(y-size/2)+'px) scale('+scale+')'
+  pin.style.opacity=Math.max(0,1-Math.max(0,t-1)*3)
+  pin.style.visibility=t>=1.34?'hidden':'visible'
+  pin.tabIndex=i===wrap(step)?0:-1
+ })
+}
+function layout(){w=arc.clientWidth;h=arc.clientHeight;size=pins[0].offsetWidth;draw(pos)}
+new ResizeObserver(layout).observe(arc)
+layout()
 function select(n){
+ cancelAnimationFrame(frame)
+ const focus=pins.includes(document.activeElement)
  step=n
- const i=(step%4+4)%4,p=pins[i],slug=p.dataset.slug
- rotor.style.transform='rotate('+(-90*step)+'deg)'
- pins.forEach((b,k)=>{b.firstElementChild.style.rotate=(90*step)+"deg";b.setAttribute('aria-pressed',k===i);photos[k].classList.toggle('chosen',k===i)})
- one('.heart span').textContent='0'+(i+1)+' / 04'
- one('.caption h2').textContent=p.getAttribute('aria-label')
- one('.caption p').textContent=p.dataset.line
- one('.caption a').href='https://mookuthi.com/collections/'+slug
- one('.caption a').textContent='Explore '+slug[0].toUpperCase()+slug.slice(1)+' ↗'
+ const i=wrap(n),p=pins[i],slug=p.dataset.slug
+ pins.forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);photos[k].classList.toggle('chosen',k===i)})
+ one('.legend h1').textContent=p.getAttribute('aria-label')
+ one('.legend a').href='https://mookuthi.com/collections/'+slug
+ one('.legend a').textContent='Explore '+slug[0].toUpperCase()+slug.slice(1)
+ const from=pos,start=performance.now()
+ function tick(now){
+  const u=reduce.matches?1:Math.min(1,(now-start)/480)
+  draw(from+(step-from)*u*u*(3-2*u))
+  if(u<1)frame=requestAnimationFrame(tick)
+  else if(focus&&pins.includes(document.activeElement))p.focus({preventScroll:true})
+ }
+ tick(start)
 }
-pins.forEach((b,i)=>b.onclick=e=>{if(!e.detail)select(step+((i-step)%4+5)%4-1)})
-all('.instructions button').forEach((b,i)=>b.onclick=()=>select(step+(i?1:-1)))
-wheel.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(step+(e.key==='ArrowLeft'?-1:1))}}
-wheel.onpointerdown=e=>{
- if(!e.isPrimary||e.button!==0)return
- const r=wheel.getBoundingClientRect()
- drag={pin:pins.indexOf(e.target.closest('button')),x:e.clientX,y:e.clientY,cx:r.x+r.width/2,cy:r.y+r.height/2,id:e.pointerId,delta:0}
+pins.forEach((b,i)=>b.onclick=e=>{if(!e.detail)select(step+wrap(i-step+2)-2)})
+all('.arrows button').forEach((b,i)=>b.onclick=()=>select(step+(i?1:-1)))
+arc.onkeydown=e=>{
+ if(!e.key.startsWith('Arrow'))return
+ e.preventDefault();select(step+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))
 }
-wheel.onpointermove=e=>{
- if(!drag||drag.id!==e.pointerId)return
- const {x,y,cx,cy}=drag
- if(!drag.active&&Math.hypot(e.clientX-x,e.clientY-y)<9)return
- wheel.setPointerCapture(e.pointerId);drag.active=true
- const angle=(a,b)=>Math.atan2(b-cy,a-cx)*180/Math.PI
- drag.delta=(angle(e.clientX,e.clientY)-angle(x,y)+540)%360-180
- if(Math.abs(y-cy)<35)drag.delta=(e.clientX-x)*.65
- rotor.style.transition='none'
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)rotor.style.transform='rotate('+(-90*step+drag.delta)+'deg)'
+arc.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||e.target.closest('.arrows,a'))return
+ drag={x:e.clientX,y:e.clientY,id:e.pointerId,pin:pins.indexOf(e.target.closest('button')),delta:0}
 }
-wheel.onpointerup=e=>{
- if(drag && !drag.active && drag.pin>=0)select(step+((drag.pin-step)%4+5)%4-1)
- if(drag?.active)selectAfterDrag(Math.abs(drag.delta)>16?Math.sign(drag.delta)*Math.max(1,Math.round(Math.abs(drag.delta)/90)):0)
- drag=null
+arc.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.id)return
+ const d=small.matches?drag.x-e.clientX:drag.y-e.clientY
+ if(!drag.active&&Math.abs(d)<7)return
+ drag.active=true;arc.setPointerCapture(e.pointerId);cancelAnimationFrame(frame)
+ drag.delta=Math.max(-1,Math.min(1,d/(small.matches?w*.32:h*.34)))
+ if(!reduce.matches)draw(step+drag.delta)
 }
-function selectAfterDrag(d){rotor.style.transition='';select(step-d)}
-wheel.onpointercancel=()=>{drag=null;selectAfterDrag(0)}
+arc.onpointerup=e=>{
+ if(!drag)return
+ const {active,delta,pin}=drag;drag=null
+ if(active)select(step+(Math.abs(delta)>.16?Math.sign(delta):0))
+ else if(pin>=0)select(step+wrap(pin-step+2)-2)
+}
+arc.onpointercancel=()=>{if(drag?.active)select(step);drag=null}
+let last=-1000
+arc.addEventListener('wheel',e=>{
+ const d=Math.sign(e.deltaY)
+ if(!d||e.ctrlKey||small.matches||scrollY>40||wrap(step)+d<0||wrap(step)+d>3)return
+ e.preventDefault()
+ if(performance.now()-last>480){select(step+d);last=performance.now()}
+},{passive:false})
+
+
 const menu=one('.header__offcanvas-menu')
 all('.header__offcanvas-toggle-link').forEach(b=>b.onclick=e=>{e.preventDefault();setMenu(!menu.classList.contains('open'))})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(menu.classList.contains('open'))setMenu(false);document.querySelectorAll('header details[open]').forEach(x=>x.open=false)}})
