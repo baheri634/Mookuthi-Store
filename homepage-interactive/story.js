@@ -125,6 +125,7 @@ all('.reel-arrow').forEach((b,i)=>{
   scene.querySelector('a').href=pin.href
   scene.hidden=false
   grid.inert=board.inert=true
+  back.style.setProperty('--close-y',Math.max(10,document.querySelector('header').getBoundingClientRect().bottom-hero.getBoundingClientRect().top+8)+'px')
   back.focus({preventScroll:true})
   if(still.matches)return
   const r=hero.getBoundingClientRect(),s=pin.querySelector('img').getBoundingClientRect(),b=pic.getBoundingClientRect(),side=Math.max(b.width,b.height)
@@ -145,6 +146,7 @@ all('.reel-arrow').forEach((b,i)=>{
   pin.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!openPin){asset(pin)}})
   pin.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();reveal(pin)})
  })
+ document.querySelector('.header__offcanvas-toggle-link')?.addEventListener('click',()=>{++token;restore()})
  scene.onclick=e=>{if(!e.target.closest('a'))close()}
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape')close()

@@ -71,3 +71,8 @@ header .header__offcanvas-menu.open{visibility:visible;opacity:1;pointer-events:
 .lc-scene:not([hidden]){pointer-events:auto}
 @media(max-width:999px){.lc-pin{width:clamp(64px,22vw,128px)}.lc-pin[aria-label="Kolam 01"]{translate:-22% -15%}}
 
+.lc-pin:focus-visible,.lc-back:focus-visible,.lc-go:focus-visible{outline:2px solid #ae413b!important;outline-offset:2px!important}
+.lc-pin[aria-busy=true] img{filter:brightness(1.15);scale:1.12}
+.lc-pin[aria-busy=true]{cursor:progress}
+.lc-back{top:var(--close-y,3%)}
+
