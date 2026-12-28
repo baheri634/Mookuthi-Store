@@ -33,52 +33,19 @@ header .header__offcanvas-menu.open{visibility:visible;opacity:1;pointer-events:
 @media(max-width:749px){.reviews figure{max-width:calc(100% - 80px)}.reviews figure p{font-size:24px}.reviews{padding:32px 20px}}
 
 
+
 /* Living Canvas */
-.lc{position:relative;isolation:isolate;background:#f9f7f7;overflow:hidden}
-.lc .dynamic-grid__image{visibility:hidden}
-
-.lc-board{display:grid;grid-template:repeat(4,1fr)/repeat(7,1fr);align-items:center;justify-items:center;pointer-events:none;z-index:2;isolation:isolate;mix-blend-mode:multiply;padding:1%}
-.lc-pin{position:relative;display:grid;place-items:center;grid-area:var(--row)/var(--col);width:max(48px,7.6vw);aspect-ratio:1;pointer-events:auto;touch-action:manipulation;cursor:pointer}
-.lc-pin img{position:absolute;mask-image:radial-gradient(closest-side,#000 48%,transparent 84%);display:block;width:calc(210% * var(--size));height:auto;max-width:none;pointer-events:none;user-select:none;filter:brightness(1.04);mix-blend-mode:darken;transition:scale .42s,filter .45s}
-.lc-pin{mix-blend-mode:multiply}
-.lc-pin:focus-visible img{scale:1.17}
-@media(hover:hover){.lc-pin:hover img{scale:1.2;filter:brightness(1.1) drop-shadow(0 4px 4px #0001)}}
-
-
-
-
-
-
-
-
-
-
-.lc-glimpse{position:absolute;z-index:1;pointer-events:none;object-fit:cover;mask-image:radial-gradient(closest-side,#000 36%,transparent);opacity:0}
-@media(max-width:999px){
-.lc-board{grid-template:repeat(5,1fr)/repeat(3,1fr);padding:0 2%}
-.lc-pin{grid-area:var(--mrow)/var(--mcol);width:clamp(58px,19vw,130px)}
-.lc-wide{display:none}
-
-
-
-
-}
-@media(prefers-reduced-motion:reduce){.lc-pin img{scale:1!important}}
-
-.lc .dynamic-grid__container,.lc dynamic-grid,.lc .dynamic-grid__wrapper,.lc .container-grid,.lc{background-color:#f9f7f7!important}
-
-.lc-pin{width:max(48px,8.6vw)}
-
-@media(max-width:999px){.lc-pin{width:clamp(64px,22vw,128px)}.lc-pin[aria-label="Kolam 01"]{translate:-22% -15%}}
-
-
-.lc-pin[aria-busy=true] img{filter:brightness(1.15);scale:1.12}
+.lc{position:relative;isolation:isolate;overflow:hidden}
+.lc-board{position:absolute;inset:0;pointer-events:none;z-index:2}
+.lc-pin{position:absolute;transform:translate(-50%,-50%);width:9%;aspect-ratio:1;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.lc-mobile{display:none}
+@media(max-width:999px){.lc-desktop{display:none}.lc-mobile{display:block;width:28%}}
+.lc-pin:focus-visible{outline:2px solid #ae413b!important;outline-offset:-3px!important}
 .lc-pin[aria-busy=true]{cursor:progress}
-
-
-
-.lc-board{position:absolute;inset:0}.lc-pin:focus-visible{outline:2px solid #ae413b!important;outline-offset:2px!important}
-
+.lc-pin::after{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#fff4ca70,transparent);opacity:0;transition:opacity .3s}
+@media(hover:hover){.lc-pin:hover::after{opacity:1}}
+.lc-pin:active::after,.lc-pin[aria-busy=true]::after{opacity:1}
+.lc-glimpse{position:absolute;z-index:1;pointer-events:none;object-fit:cover;mask-image:radial-gradient(closest-side,#000 36%,transparent);opacity:0}
 html:has(dialog.lc-scene[open]){overflow:hidden;scrollbar-gutter:stable}
 dialog.lc-scene{position:fixed;inset:0;margin:auto;border:0;padding:0;width:min(790px,82vw);max-width:none;max-height:86dvh;background:#f9f7f7;color:#5b5959;box-shadow:0 18px 70px #2b18142b;overscroll-behavior:contain;overflow:auto}
 dialog.lc-scene:not([open]){display:none}
@@ -133,3 +100,10 @@ dialog.lc-scene>.lc-jewel{top:0;left:17%;transform:translate(-50%,-54%)}
 @media(max-height:540px) and (orientation:landscape){dialog.lc-scene{width:76vw;--jewel:58px}.lc-paper{max-height:88dvh}.lc-paper .lc-back{top:3px;right:3px}}
 @media(max-width:700px) and (orientation:landscape){dialog.lc-scene>.lc-jewel{left:-32px}.lc-paper .lc-back{right:0;top:0}}
 
+
+.lc-detail .lc-picture{display:grid;place-items:center;background:#f9f7f7}
+.lc-detail .lc-picture img,.lc-detail .lc-jewel img{display:none}
+.lc-detail .lc-picture::after,.lc-detail .lc-jewel::after{content:"";width:100%;aspect-ratio:1;background:url("https://mookuthi.com/cdn/shop/files/Homepage_MAtrix-46-46.png?v=1738787993&width=4754") var(--spot)/1222.222% auto no-repeat}
+.lc-detail .lc-picture::after{width:min(90%,30dvh);mix-blend-mode:multiply}
+.lc-detail .lc-jewel::after{filter:url(#lc-cut)}
+@media(prefers-reduced-motion:reduce){.lc-pin::after{transition:none}}

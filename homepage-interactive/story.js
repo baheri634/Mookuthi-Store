@@ -71,51 +71,65 @@ all('.reel-arrow').forEach((b,i)=>{
  const asset=pin=>{
   const img=new Image()
   img.alt=pin.ariaLabel||pin.getAttribute('aria-label')
-  img.src=pin.dataset.face
+  img.src=pin.dataset.face||hero.querySelector(".desktop-image").src.replace("width=1500","width=4754")
   return img
  }
  const pins=[...board.querySelectorAll('a')]
  async function hint(){
   if(!auto||still.matches||hero.getBoundingClientRect().top<0||document.hidden)return
-  const pin=pins.find(x=>x.ariaLabel==='Athangudi 19')||pins[8]
+  const pin=pins.find(x=>x.ariaLabel==='Nila 02'&&x.offsetWidth)||pins[8]
   const glimpse=asset(pin)
   try{await glimpse.decode()}catch{return}
   if(!auto||still.matches||hero.getBoundingClientRect().top<0||document.hidden)return
-  const box=pin.getBoundingClientRect(),r=hero.getBoundingClientRect(),size=box.width*2.35
+  const box=pin.getBoundingClientRect(),r=hero.getBoundingClientRect(),size=box.width*1.8
   glimpse.className='lc-glimpse'
   Object.assign(glimpse.style,{width:size+'px',height:size+'px',left:(box.left-r.left+(box.width-size)/2)+'px',top:(box.top-r.top+(box.height-size)/2)+'px'})
   hero.append(glimpse)
   const opts={duration:2450,easing:'ease-in-out'}
-  intro=[pin.querySelector('img').animate([{scale:1},{scale:1.31,filter:'brightness(1.14)',offset:.28},{scale:.8,opacity:.08,offset:.5},{scale:1.13,offset:.77},{scale:1}],opts),glimpse.animate([{opacity:0},{opacity:0,offset:.24},{opacity:.94,offset:.5},{opacity:0,offset:.8},{opacity:0}],opts)]
-  intro[1].onfinish=()=>glimpse.remove()
+  intro=[glimpse.animate([{opacity:0},{opacity:0,offset:.24},{opacity:.94,offset:.5},{opacity:0,offset:.8},{opacity:0}],opts)]
+  intro[0].onfinish=()=>glimpse.remove()
  }
  if(document.visibilityState==='visible')setTimeout(hint,2000)
  else document.addEventListener('visibilitychange',()=>setTimeout(hint,2000),{once:true})
  const reduced=()=>{stopIntro();anim.forEach(a=>a.finish())}
  still.addEventListener('change',reduced)
  const stories={
- "Athangudi 19": "A little star in blue and green meenakari, made for the stargazer.",
- "Nila 09": "Two golden crescents, one tucked into the other, with a diamond to catch the light.",
- "Kolam 02": "A small reminder of home. The lines of an everyday kolam, traced in softly muted gold.",
- "Kondai 01": "Inspired by a kondai dressed in flowers, this piece gathers ruby, emerald and amethyst around a black star sapphire.",
- "Oviyam 15": "An emerald and a fringe of little pearls recall the deep greens of Ravi Varma’s portraits.",
- "Ninaivu 13": "A cluster of diamonds in yellow gold, shaped to bring a little of the past into the everyday.",
  "Nila 02": "The waning moon in gold, with a single diamond for company.",
- "Kolam 03": "A kolam often begins with a pulli, a single dot. Here, the pattern unfolds around it in miniature.",
- "Athangudi 06": "Blue and white come together in a tiny square mosaic, a nod to the tiles of Athangudi.",
- "Athangudi 46": "Yellow and green meet in a little four-pointed motif, drawn from the colours of Athangudi.",
- "Kolam 06": "Each line tapers as it reaches outwards, like a flower just beginning to open.",
- "Athangudi 08": "Look closely at the coloured faces. What first appears flat begins to look like a stack of tiny cubes.",
- "Kondai 02": "Jasmine woven into a kondai, with the green stems peeping through. Here, diamonds and green frame a dark centre.",
- "Athangudi 18": "Blue and green mirror each other in a pattern borrowed from the colourful homes of Chettinad.",
- "Kolam 05": "Trace the line of this golden kolam. It loops around the circle and brings you back to where you began.",
- "Athangudi 14": "A little piece of a Karaikudi night, with glints of gold against a dark sky.",
- "Kolam 18": "The elaborate kolams drawn outside Tamil homes on auspicious days find their way into this diamond-studded design.",
- "Athangudi 36": "The yellow of a sunny afternoon, the green of a canopy in Karaikudi. Both colours come from Athangudi tiles.",
- "Kondai 04": "A strand of jasmine wound tightly around a neatly tucked kondai, ready for a wedding or a first performance.",
- "Kolam 04": "A study in symmetry. Follow the gold lines from the centre out to the points of this geometric kolam.",
- "Athangudi 21": "The façades of Athangudi lend their reds, greens and whites to this little fan of colour.",
- "Kolam 01": "Soft, rounded corners give this everyday kolam its gentle shape."
+ "Nila 03": "A small cut in the edge of a golden moon makes room for a single point of light.",
+ "Nila 04": "A tiny drop of light hangs from the full moon.",
+ "Nila 05": "Four points of light mark the corners of a square on a round, golden moon.",
+ "Nila 08": "Two golden crescents meet, the smaller one almost slipping out of sight.",
+ "Nila 09": "Two golden crescents, one tucked into the other, with a diamond to catch the light.",
+ "Nila 10": "Three fine points reach across the face of a golden moon.",
+ "Nila 11": "A single point of light sits in the hollow of the crescent.",
+ "Ninaivu 03": "Four little loops gather around a bright centre.",
+ "Ninaivu 04": "A flower in miniature, each petal outlined in gold.",
+ "Ninaivu 05": "Three little stems branch out from a single centre.",
+ "Ninaivu 07": "Three petals hang from the meeting point of two fine gold lines.",
+ "Ninaivu 08": "Fine lines of gold cross over a cluster of four bright stones.",
+ "Ninaivu 09": "A star at the centre, a flower at the edge. Follow the lines to see both.",
+ "Ninaivu 12": "Three points of light draw a tiny triangle.",
+ "Ninaivu 13": "A cluster of diamonds in yellow gold, shaped to bring a little of the past into the everyday.",
+ "Sthapathi 02": "Concentric circles of gold frame a deep red centre.",
+ "Sthapathi 03": "Three panels of red come together beneath a tiny golden arch.",
+ "Sthapathi 04": "Dark petals alternate with fine gold lines around a single point of light.",
+ "Sthapathi 05": "Green leaves open around a series of golden arches, with a flash of red beneath.",
+ "Sthapathi 06": "A starburst in red and blue surrounds a golden centre.",
+ "Sthapathi 07": "Ridges of gold rise in tiers above a delicate, pointed border.",
+ "Vadiviyal 01": "A single golden dot. Look closer to see the texture across its surface.",
+ "Vadiviyal 02": "A small square of gold, with the light falling softly across its face.",
+ "Vadiviyal 03": "Three straight edges enclose a little patch of textured gold.",
+ "Vadiviyal 04": "A little sphere of gold catches the light at its crown.",
+ "Vadiviyal 05": "Four planes meet at a point, turning a square into a tiny pyramid.",
+ "Vadiviyal 06": "A triangle in gold, folded into faces of light and shade.",
+ "Vadiviyal 07": "Look for the circles among the squares. Each catches the light a little differently.",
+ "Vadiviyal 08": "A pair of golden spheres nestles between a diamond shape and a triangle.",
+ "A circle in gold": "Four little curves cut into the edge of a golden disc.",
+ "A touch of pink": "A deep pink centre peeks out from a tiny flower of gold.",
+ "A crescent in bloom": "Look beneath the crescent for a row of little flowers and three golden drops.",
+ "A little pendant": "A single bright drop hangs just below a cluster of petals.",
+ "A sliver of moon": "A little point of light rests at the tip of a golden crescent.",
+ "A point of light": "Four curves along the rim echo the little circle at the centre."
 }
  const paper=scene.querySelector('.lc-paper'),link=scene.querySelector('.lc-go')
  function animatePanel(enter){
@@ -156,11 +170,15 @@ all('.reel-arrow').forEach((b,i)=>{
   if(request!==token||!pin.offsetWidth||hero.getBoundingClientRect().bottom<100)return
   openPin=pin
   pic.replaceChildren(img)
-  scene.querySelector('.lc-jewel img').src=pin.querySelector('img').src
+  const detail=!!pin.dataset.detail
+  scene.classList.toggle('lc-detail',detail)
+  scene.style.setProperty('--spot',pin.dataset.detail||'center')
+  if(!detail)scene.querySelector('.lc-jewel img').src=pin.dataset.product
+  link.firstChild.nodeValue=detail?'Explore the range ':'View nose pin ' 
   scene.querySelector('h2').textContent=img.alt
   scene.querySelector('p').textContent=stories[img.alt]||stories[img.alt.split(' ')[0]]
   link.href=pin.href
-  link.setAttribute('aria-label','View '+img.alt+' nose pin')
+  link.setAttribute('aria-label',detail?'Explore the range':'View '+img.alt+' nose pin')
   scene.showModal()
   scene.getBoundingClientRect()
   scene.classList.add('lc-shown')
