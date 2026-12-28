@@ -111,3 +111,25 @@ dialog.lc-scene{width:min(84vw,390px);max-height:84dvh}
 dialog.lc-scene::backdrop{transition:opacity .34s ease!important}
 @media(prefers-reduced-motion:reduce){dialog.lc-scene::backdrop{transition-duration:.18s!important}}
 
+
+
+/* Portrait frame and matching ornament */
+dialog.lc-scene{--curve:30px;--jewel:clamp(84px,9vw,128px);width:min(770px,70vw);overflow:visible;background:transparent;box-shadow:none;border-radius:var(--curve);max-height:none}
+dialog.lc-scene::backdrop{background:rgba(32,20,18,.46);backdrop-filter:blur(4px)}
+.lc-paper{border-radius:var(--curve);background:#f9f7f7;box-shadow:0 15px 55px #24181029;overflow:auto;max-height:84dvh}
+dialog.lc-scene>.lc-jewel{position:absolute;z-index:2;left:calc(-1 * var(--jewel) - 22px);top:50%;transform:translateY(-50%);width:var(--jewel);height:var(--jewel);border-radius:0;pointer-events:none;display:grid;place-items:center;margin:0;overflow:visible;background:none;mix-blend-mode:normal;filter:drop-shadow(0 2px 3px #3d210e38) drop-shadow(0 0 12px #ffe2a785)}
+.lc-jewel::before{content:"";position:absolute;inset:-38%;background:radial-gradient(closest-side,#fff3cf65,transparent);pointer-events:none}
+.lc-scene>.lc-jewel img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(3.1);filter:url(#lc-cut);mask-image:radial-gradient(closest-side,#000 48%,transparent 70%)}
+.lc-paper .lc-back{top:11px;right:11px}
+@media(max-width:900px){dialog.lc-scene{width:min(78vw,710px);--jewel:78px;--curve:24px}dialog.lc-scene>.lc-jewel{left:calc(-.66 * var(--jewel))}}
+@media(max-width:700px) and (orientation:portrait){
+dialog.lc-scene{width:min(84vw,390px);--jewel:clamp(60px,17vw,78px);--curve:24px;top:38px}
+dialog.lc-scene>.lc-jewel{top:0;left:17%;transform:translate(-50%,-54%)}
+.lc-paper{max-height:calc(100dvh - 110px)}
+.lc-picture{height:min(33dvh,75vw)}
+.lc-paper .lc-back{width:42px;height:42px}
+}
+@media(max-height:620px) and (orientation:portrait){.lc-picture{height:29dvh}.lc-caption{padding:15px}.lc-caption #lc-copy{font-size:15px;margin:8px 0 12px}}
+@media(max-height:540px) and (orientation:landscape){dialog.lc-scene{width:76vw;--jewel:58px}.lc-paper{max-height:88dvh}.lc-paper .lc-back{top:3px;right:3px}}
+@media(max-width:700px) and (orientation:landscape){dialog.lc-scene>.lc-jewel{left:-32px}.lc-paper .lc-back{right:0;top:0}}
+
