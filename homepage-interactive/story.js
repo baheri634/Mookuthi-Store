@@ -62,7 +62,7 @@ all('.reel-arrow').forEach((b,i)=>{
 ;(()=>{
  const hero=document.querySelector('.lc'),board=hero.querySelector('.lc-board'),scene=hero.querySelector('.lc-scene'),pic=scene.querySelector('.lc-picture'),back=scene.querySelector('.lc-back'),grid=hero.querySelector('dynamic-grid')
  const still=matchMedia('(prefers-reduced-motion:reduce)')
- let openPin,flight,anim=[],intro,token=0,closing=false,auto=true
+ let openPin,anim=[],intro,token=0,closing=false,auto=true
  function stopIntro(){
   auto=false
   intro?.forEach(a=>a.cancel())
@@ -93,67 +93,86 @@ all('.reel-arrow').forEach((b,i)=>{
  else document.addEventListener('visibilitychange',()=>setTimeout(hint,2000),{once:true})
  const reduced=()=>{stopIntro();anim.forEach(a=>a.finish())}
  still.addEventListener('change',reduced)
- function restore(){
-  if(!openPin)return
-  const pin=openPin
-  openPin=null;closing=false
-  anim.forEach(a=>a.cancel());anim=[]
-  flight?.remove();pic.replaceChildren();scene.hidden=true
-  grid.inert=board.inert=false
-  pin.style.opacity=''
-  if(scene.contains(document.activeElement)||document.activeElement===document.body)pin.focus({preventScroll:true})
+ const stories={
+ "Athangudi 19": "A little star in blue and green meenakari, made for the stargazer.",
+ "Nila 09": "Two golden crescents, one tucked into the other, with a diamond to catch the light.",
+ "Kolam 02": "A small reminder of home. The lines of an everyday kolam, traced in softly muted gold.",
+ "Kondai 01": "Inspired by a kondai dressed in flowers, this piece gathers ruby, emerald and amethyst around a black star sapphire.",
+ "Oviyam 15": "An emerald and a fringe of little pearls recall the deep greens of Ravi Varma’s portraits.",
+ "Ninaivu 13": "A cluster of diamonds in yellow gold, shaped to bring a little of the past into the everyday.",
+ "Nila 02": "The waning moon in gold, with a single diamond for company.",
+ "Kolam 03": "A kolam often begins with a pulli, a single dot. Here, the pattern unfolds around it in miniature.",
+ "Athangudi 06": "Blue and white come together in a tiny square mosaic, a nod to the tiles of Athangudi.",
+ "Athangudi 46": "Yellow and green meet in a little four-pointed motif, drawn from the colours of Athangudi.",
+ "Kolam 06": "Each line tapers as it reaches outwards, like a flower just beginning to open.",
+ "Athangudi 08": "Look closely at the coloured faces. What first appears flat begins to look like a stack of tiny cubes.",
+ "Kondai 02": "Jasmine woven into a kondai, with the green stems peeping through. Here, diamonds and green frame a dark centre.",
+ "Athangudi 18": "Blue and green mirror each other in a pattern borrowed from the colourful homes of Chettinad.",
+ "Kolam 05": "Trace the line of this golden kolam. It loops around the circle and brings you back to where you began.",
+ "Athangudi 14": "A little piece of a Karaikudi night, with glints of gold against a dark sky.",
+ "Kolam 18": "The elaborate kolams drawn outside Tamil homes on auspicious days find their way into this diamond-studded design.",
+ "Athangudi 36": "The yellow of a sunny afternoon, the green of a canopy in Karaikudi. Both colours come from Athangudi tiles.",
+ "Kondai 04": "A strand of jasmine wound tightly around a neatly tucked kondai, ready for a wedding or a first performance.",
+ "Kolam 04": "A study in symmetry. Follow the gold lines from the centre out to the points of this geometric kolam.",
+ "Athangudi 21": "The façades of Athangudi lend their reds, greens and whites to this little fan of colour.",
+ "Kolam 01": "Soft, rounded corners give this everyday kolam its gentle shape."
+}
+ const paper=scene.querySelector('.lc-paper'),link=scene.querySelector('.lc-go')
+ function animatePanel(enter){
+  const soft=still.matches, duration=soft?210:enter?620:360
+  const ease=enter?'cubic-bezier(.2,.65,.22,1)':'cubic-bezier(.4,0,.5,1)'
+  const run=(el,frames)=>el.animate(frames,{duration,easing:ease,fill:'both'})
+  const from=enter?0:parseFloat(getComputedStyle(scene).opacity)
+  const start=enter?'translateY(14px) scale(.953)':getComputedStyle(scene).transform
+  anim.forEach(a=>a.cancel())
+  anim=[run(scene,soft?[{opacity:from},{opacity:enter?1:0}]:[
+   {opacity:from,transform:start},{opacity:enter?1:0,transform:enter?'none':'translateY(6px) scale(.98)'}
+  ])]
+  if(enter&&!soft){
+   anim.push(run(pic.firstChild,[{transform:'scale(1.055)'},{transform:'scale(1)'}]))
+   for(const child of paper.querySelectorAll('h2,p,.lc-go'))anim.push(run(child,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}]))
+  }
+  return anim[0].finished
  }
  function close(){
   ++token
-  if(!openPin||closing)return
+  if(closing||!scene.open)return
   closing=true
-  if(still.matches||!anim.length)return restore()
-  anim.forEach(a=>{a.playbackRate=-1.35;a.play()})
-  anim[0].finished.then(restore,()=>{})
+  scene.classList.remove('lc-shown')
+  animatePanel(false).then(()=>{
+   scene.close()
+   anim.forEach(a=>a.cancel());anim=[]
+   pic.replaceChildren()
+   if(openPin?.offsetWidth)openPin.focus({preventScroll:true})
+   openPin=null;closing=false
+  },()=>{})
  }
  async function reveal(pin){
   stopIntro()
-  if(openPin)return
+  if(scene.open)return
   const request=++token,img=asset(pin)
   pin.setAttribute('aria-busy','true')
   try{await img.decode()}catch{if(request===token)location.assign(pin.href);return}finally{pin.removeAttribute('aria-busy')}
   if(request!==token||!pin.offsetWidth||hero.getBoundingClientRect().bottom<100)return
   openPin=pin
-  pin.blur()
   pic.replaceChildren(img)
+  scene.querySelector('.lc-jewel img').src=pin.querySelector('img').src
   scene.querySelector('h2').textContent=img.alt
-  scene.querySelector('a').href=pin.href
-  scene.hidden=false
-  grid.inert=board.inert=true
-  back.style.setProperty('--close-y',Math.max(10,document.querySelector('header').getBoundingClientRect().bottom-hero.getBoundingClientRect().top+8)+'px')
-  back.focus({preventScroll:true})
-  if(still.matches)return
-  const r=hero.getBoundingClientRect(),s=pin.querySelector('img').getBoundingClientRect(),b=pic.getBoundingClientRect(),side=Math.max(b.width,b.height)
-  const [nx,ny]=pin.dataset.nose.split(',').map(Number)
-  const dx=b.left+b.width/2+(nx/200-.5)*side-s.left-s.width/2
-  const dy=b.top+b.height/2+(ny/200-.5)*side-s.top-s.height/2
-  flight=document.createElement('div');flight.className='lc-fly'
-  Object.assign(flight.style,{left:s.left-r.left+'px',top:s.top-r.top+'px',width:s.width+'px',height:s.height+'px'})
-  flight.append(pin.querySelector('img').cloneNode())
-  hero.append(flight);pin.style.opacity='0'
-  const opts={duration:1180,fill:'both',easing:'cubic-bezier(.42,0,.25,1)'}
-  const move='translate('+dx+'px,'+dy+'px) scale('+Math.min(.65,side*.14/s.width)+')'
-  anim=[scene.animate([{opacity:0},{opacity:.04,offset:.2},{opacity:1,offset:.88},{opacity:1}],opts),
-   flight.animate([{transform:'none',opacity:1},{transform:'scale(1.24)',opacity:1,offset:.18},{transform:move,opacity:.65,offset:.73},{transform:move,opacity:0,offset:.86},{transform:move,opacity:0}],opts),
-   scene.querySelector('.lc-caption').animate([{opacity:0},{opacity:0,offset:.65},{opacity:1}],opts)]
+  scene.querySelector('p').textContent=stories[img.alt]||stories[img.alt.split(' ')[0]]
+  link.href=pin.href
+  link.setAttribute('aria-label','View '+img.alt+' nose pin')
+  scene.showModal()
+  scene.getBoundingClientRect()
+  scene.classList.add('lc-shown')
+  animatePanel(true).catch(()=>{})
  }
  pins.forEach(pin=>{
-  pin.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!openPin){asset(pin)}})
+  pin.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!openPin)asset(pin)})
   pin.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();reveal(pin)})
  })
- document.querySelector('.header__offcanvas-toggle-link')?.addEventListener('click',()=>{++token;restore()})
- scene.onclick=e=>{if(!e.target.closest('a'))close()}
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')close()
-  if(openPin&&scene.contains(document.activeElement)&&e.key==='Tab'){e.preventDefault();(document.activeElement===back?scene.querySelector('a'):back).focus({preventScroll:true})}
- })
- let canvasWidth=hero.clientWidth
- window.addEventListener('resize',()=>{if(hero.clientWidth!==canvasWidth){canvasWidth=hero.clientWidth;restore()}})
- new IntersectionObserver(([entry])=>{if(!entry.isIntersecting){++token;restore()}}).observe(hero)
+ back.onclick=close
+ scene.addEventListener('cancel',e=>{e.preventDefault();close()})
+ scene.addEventListener('click',e=>{if(e.target===scene)close()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!scene.open)++token})
 })()
 
