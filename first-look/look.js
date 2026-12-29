@@ -4,7 +4,7 @@ const menu=one('.header__offcanvas-menu')
 all('.header__offcanvas-toggle-link').forEach(b=>b.onclick=e=>{e.preventDefault();setMenu(!menu.classList.contains('open'))})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(menu.classList.contains('open'))setMenu(false);document.querySelectorAll('header details[open]').forEach(x=>x.open=false)}})
 one('#up').onclick=()=>scrollTo(0,0)
-window.onscroll=()=>{one('sticky-header').classList.toggle('header-wrapper--scrolled',scrollY>80);one('#up').hidden=scrollY<300}
+window.onscroll=()=>{one('sticky-header').classList.toggle('header-wrapper--scrolled',scrollY>80);one('sticky-header').classList.toggle('sticky-visible',scrollY>80);one('#up').hidden=scrollY<300}
 
 
 function setMenu(open){
