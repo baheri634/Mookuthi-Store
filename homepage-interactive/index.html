@@ -578,6 +578,15 @@ font-display:auto;font-style:normal;font-weight:100 900;font-stretch:normal;
      seek.setAttribute('aria-valuetext',Math.floor(film.currentTime)+' of '+Math.ceil(film.duration)+' seconds');
    }
    seek.oninput=()=>{film.currentTime=Number(seek.value);progress()};
+   seek.addEventListener('keydown',e=>{
+     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!Number.isFinite(film.duration))return;
+     const direction={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+     if(!direction)return;
+     e.preventDefault();
+     const step=film.duration<15?1:film.duration<30?2:5;
+     film.currentTime=Math.max(0,Math.min(film.duration,film.currentTime+direction*step));
+     progress();
+   });
    film.addEventListener('durationchange',progress);
    film.addEventListener('timeupdate',progress);
    s.render();progress();
