@@ -29,6 +29,9 @@ main button{background:none;color:inherit;cursor:pointer;border:0}
 #piece{width:clamp(90px,10vw,160px);margin-bottom:20px}
 .detail p{min-height:5em;margin-bottom:5px;max-width:35ch}
 .next span{font-size:18px;margin-left:10px}
+.explore{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:44px;margin:4px auto 0;padding:0 8px;color:#5f4d44;font:400 14px/1.5 Poppins,sans-serif;text-decoration:underline;text-decoration-color:#5f4d4466;text-decoration-thickness:1px;text-underline-offset:5px}
+.explore:hover{color:#8c252b;text-decoration-color:currentColor}
+.explore:focus-visible{outline:2px solid #8c252b!important;outline-offset:2px}
 .visit{background:#e8e4de;padding-block:6vw}
 .film video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#30190e}
 .invite{padding:30px}

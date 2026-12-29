@@ -24,6 +24,7 @@ const stories=[one('#story').textContent,
 'Oviyam means painting. The emerald draws the eye first. Look a little closer at the tiny pearls gathered around it.',
 'Look closely at the cluster of diamonds. From a distance, the separate points of light come together like a little flower.',
 'Inspired by the architecture of South Indian temples, this design repeats a single motif around the centre. Follow it all the way round.']
+const collections=['nila','kolam','athangudi','kondai','oviyam','ninaivu','sthapathi']
 let current=0
 function show(i){
  current=i
@@ -40,6 +41,8 @@ function show(i){
  }
  one('.detail h3').textContent=name
  one('#story').textContent=stories[i]
+ one('#explore').textContent='Explore '+name
+ one('.explore').href='https://mookuthi.com/collections/'+collections[i]
 }
 choices.forEach((b,i)=>b.onclick=()=>show(i))
 one('.next').onclick=()=>show((current+1)%choices.length)
