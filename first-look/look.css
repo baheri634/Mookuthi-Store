@@ -113,3 +113,8 @@ body sticky-header.header-wrapper.header-wrapper--scrolled,body sticky-header.he
 .np-form :is(input:not([type=radio]),select,textarea){padding:9px 6px}
 .np-form__row:nth-child(3){grid-template-columns:100%}
 }
+
+/* Framed editorial media only. Keep the full-bleed hero and gold cutouts intact. */
+.welcome img, .pair, #portrait, .film video, .invite img, .bookintro img, .location img {
+  border-radius: 16px;
+}

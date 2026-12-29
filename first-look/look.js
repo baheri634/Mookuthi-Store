@@ -72,3 +72,28 @@ form.addEventListener('submit',e=>{
  result.hidden=false
  result.focus()
 })
+
+const film = one('.film video')
+let inView = false, userPaused = false, autoPlaying = false
+function syncFilm() {
+  if (!inView || document.hidden || (reduce.matches && autoPlaying)) {
+    if (!film.paused) film.pause()
+    autoPlaying = false
+    return
+  }
+  if (reduce.matches || userPaused || !film.paused || film.ended) return
+  film.muted = true
+  autoPlaying = true
+  film.play().catch(() => { autoPlaying = false })
+}
+film.addEventListener('pause', () => {
+  if (inView && !document.hidden && !reduce.matches && !film.ended) userPaused = true
+  autoPlaying = false
+})
+film.addEventListener('play', () => { userPaused = false })
+document.addEventListener('visibilitychange', syncFilm)
+reduce.addEventListener('change', syncFilm)
+new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting && entry.intersectionRatio > 0
+  syncFilm()
+}, {threshold: [0, 0.01]}).observe(film)
