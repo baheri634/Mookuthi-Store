@@ -105,7 +105,7 @@ all('.reel-arrow').forEach((b,i)=>{
  "Vadiviyal 08": "A pair of golden spheres nestles between a diamond shape and a triangle.",
  "A circle in gold": "Four little curves cut into the edge of a golden disc.",
  "A touch of pink": "A deep pink centre peeks out from a tiny flower of gold.",
- "A crescent in bloom": "Look beneath the crescent for a row of little flowers and three golden drops.",
+ "Gold crescent with clear stones": "Three clear stones sit in the crescent. Five more fan out below, each tipped with a drop of gold.",
  "A little pendant": "A single bright drop hangs just below a cluster of petals.",
  "A sliver of moon": "A little point of light rests at the tip of a golden crescent.",
  "A point of light": "Four curves along the rim echo the little circle at the centre."

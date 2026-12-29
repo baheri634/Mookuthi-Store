@@ -103,6 +103,9 @@ dialog.lc-scene>.lc-jewel{top:0;left:17%;transform:translate(-50%,-54%)}
 .lc-detail .lc-picture{display:grid;place-items:center;background:#f9f7f7}
 .lc-detail .lc-picture img,.lc-detail .lc-jewel img{display:none}
 .lc-detail .lc-picture::after,.lc-detail .lc-jewel::after{content:"";width:100%;aspect-ratio:1;background:url("https://mookuthi.com/cdn/shop/files/Homepage_MAtrix-46-46.png?v=1738787993&width=4754") var(--spot)/1222.222% auto no-repeat}
-.lc-detail .lc-picture::after{width:min(90%,30dvh);mix-blend-mode:multiply}
+.lc-detail .lc-picture::after{width:min(90%,30dvh);filter:brightness(1.035);mix-blend-mode:multiply}
 .lc-detail .lc-jewel::after{filter:url(#lc-cut)}
+/* Nila 04 is a product shot on cream: neutralise the cream so it sits on the panel */
+.lc-picture:has(img[src*="Nila_04_"]){background:#f9f7f7}
+.lc-picture img[src*="Nila_04_"]{filter:url(#lc-cream);mix-blend-mode:multiply}
 @media(prefers-reduced-motion:reduce){.lc-pin::after{transition:none}}
