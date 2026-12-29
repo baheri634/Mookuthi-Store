@@ -97,3 +97,35 @@ new IntersectionObserver(([entry]) => {
   inView = entry.isIntersecting && entry.intersectionRatio > 0
   syncFilm()
 }, {threshold: [0, 0.01]}).observe(film)
+
+const playback = one('.film-controls button')
+const seek = one('.film-controls input')
+function reflectPlayback() {
+  const playing = !film.paused && !film.ended
+  film.parentElement.classList.toggle('playing', playing)
+  playback.setAttribute('aria-label', playing ? 'Pause studio film' : 'Play studio film')
+  playback.querySelector('path').setAttribute('d', playing ? 'M5 4h5v16H5zM14 4h5v16h-5z' : 'M6 3v18l15-9z')
+}
+function reflectTime() {
+  if (!Number.isFinite(film.duration)) return
+  seek.disabled = false
+  seek.max = film.duration
+  seek.value = film.currentTime
+  seek.setAttribute('aria-valuetext', film.currentTime.toFixed(1)+' of '+film.duration.toFixed(1)+' seconds')
+}
+function toggleFilm() {
+  userPaused = !film.paused
+  autoPlaying = false
+  if (userPaused) film.pause()
+  else film.play().catch(reflectPlayback)
+}
+playback.addEventListener('click', toggleFilm)
+film.addEventListener('click', toggleFilm)
+seek.addEventListener('input', () => {
+  film.currentTime = Number(seek.value)
+  reflectTime()
+})
+for (const event of ['play','pause','ended']) film.addEventListener(event, reflectPlayback)
+for (const event of ['loadedmetadata','durationchange','timeupdate','seeked']) film.addEventListener(event, reflectTime)
+reflectPlayback()
+reflectTime()
