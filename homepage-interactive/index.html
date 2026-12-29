@@ -559,17 +559,25 @@ font-display:auto;font-style:normal;font-weight:100 900;font-stretch:normal;
    play.innerHTML='<svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="white" opacity=".94"/><path fill="#ae413b" d="M20 16L32 24L20 32Z"/></svg>';
    film.after(play);film.controls=false;
    s.play=play;
+   function selectFilm(){
+     if(!oneFilm.matches)return;
+     for(const other of states)if(other!==s)stop(other);
+     const first=films[0].closest('.reel-slide');
+     const left=film.closest('.reel-slide').offsetLeft-first.offsetLeft;
+     if(Math.abs(left-view.scrollLeft)>1)view.scrollTo({left,behavior:'instant'});
+   }
    play.onclick=()=>{
+     selectFilm();
      s.held=false;s.auto=false;film.controls=true;play.remove();
      film.focus({preventScroll:true});film.play().catch(()=>{s.held=true});
    };
-   film.addEventListener('playing',()=>{film.controls=true;play.remove()});
+   film.addEventListener('playing',()=>{film.controls=true;if(document.activeElement===play)film.focus({preventScroll:true});play.remove()});
    film.addEventListener('pause',()=>{
      if(s.stops){s.stops--;return}
      s.held=true;s.auto=false;
    });
    film.addEventListener('play',()=>{
-     if(!s.auto)s.held=false;
+     if(!s.auto){s.held=false;selectFilm()}
      if(document.hidden||s.ratio===0)stop(s);
    });
    film.addEventListener('volumechange',()=>{
