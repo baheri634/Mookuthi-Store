@@ -21,7 +21,7 @@ const stories=[one('#story').textContent,
 'In a courtyard, a kolam takes shape one looping line at a time. Here the line turns back on itself in gold.',
 'The patterned tiles of Athangudi in Chettinad find a smaller home here. Look closely at the stars inside the petals.',
 'Kondai takes its name from a hair bun. Here, a circle of coloured stones gathers around a dark centre. Notice how the colours frame it.',
-'Oviyam means painting. A green centre draws the eye first. Then look at the tiny drops of gold just below it.',
+'Oviyam means painting. The emerald draws the eye first. Look a little closer at the tiny pearls gathered around it.',
 'Look closely at the cluster of diamonds. From a distance, the separate points of light come together like a little flower.',
 'Inspired by the architecture of South Indian temples, this design repeats a single motif around the centre. Follow it all the way round.']
 let current=0
