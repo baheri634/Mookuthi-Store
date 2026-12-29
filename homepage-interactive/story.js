@@ -105,7 +105,7 @@ all('.reel-arrow').forEach((b,i)=>{
  "Vadiviyal 08": "A pair of golden spheres nestles between a diamond shape and a triangle.",
  "A circle in gold": "Four little curves cut into the edge of a golden disc.",
  "A touch of pink": "A deep pink centre peeks out from a tiny flower of gold.",
- "Gold crescent with clear stones": "Three clear stones sit in the crescent. Five more fan out below, each tipped with a drop of gold.",
+ "Gold crescent with clear stones": "From the Ninaivu collection. Three clear stones sit in the crescent, with five more below, each tipped with a drop of gold.",
  "A little pendant": "A single bright drop hangs just below a cluster of petals.",
  "A sliver of moon": "A little point of light rests at the tip of a golden crescent.",
  "A point of light": "Four curves along the rim echo the little circle at the centre."
@@ -152,7 +152,7 @@ all('.reel-arrow').forEach((b,i)=>{
   scene.classList.toggle('lc-detail',detail)
   scene.style.setProperty('--spot',pin.dataset.detail||'center')
   if(!detail)scene.querySelector('.lc-jewel img').src=pin.dataset.product
-  const action=pin.pathname==='/collections/nila'?'Explore Nila':'Explore the range'
+  const action={'/collections/nila':'Explore Nila','/collections/ninaivu':'Explore Ninaivu'}[pin.pathname]||'Explore the range'
   link.firstChild.nodeValue=detail?action+' ':'View nose pin '
   scene.querySelector('h2').textContent=img.alt
   scene.querySelector('p').textContent=stories[img.alt]||stories[img.alt.split(' ')[0]]
