@@ -109,3 +109,6 @@ dialog.lc-scene>.lc-jewel{top:0;left:17%;transform:translate(-50%,-54%)}
 .lc-picture:has(img[src*="Nila_04_"]){background:#f9f7f7}
 .lc-picture img[src*="Nila_04_"]{filter:url(#lc-cream);mix-blend-mode:multiply}
 @media(prefers-reduced-motion:reduce){.lc-pin::after{transition:none}}
+
+/* A standalone ornament already fills the picture panel. */
+dialog.lc-scene:is(.lc-detail,:has(.lc-picture img[src*="Nila_04_"]))>.lc-jewel{display:none}
