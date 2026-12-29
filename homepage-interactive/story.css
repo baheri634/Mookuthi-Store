@@ -45,7 +45,6 @@ header .header__offcanvas-menu.open{visibility:visible;opacity:1;pointer-events:
 .lc-pin::after{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#fff4ca70,transparent);opacity:0;transition:opacity .3s}
 @media(hover:hover){.lc-pin:hover::after{opacity:1}}
 .lc-pin:active::after,.lc-pin[aria-busy=true]::after{opacity:1}
-.lc-glimpse{position:absolute;z-index:1;pointer-events:none;object-fit:cover;mask-image:radial-gradient(closest-side,#000 36%,transparent);opacity:0}
 html:has(dialog.lc-scene[open]){overflow:hidden;scrollbar-gutter:stable}
 dialog.lc-scene{position:fixed;inset:0;margin:auto;border:0;padding:0;width:min(790px,82vw);max-width:none;max-height:86dvh;background:#f9f7f7;color:#5b5959;box-shadow:0 18px 70px #2b18142b;overscroll-behavior:contain;overflow:auto}
 dialog.lc-scene:not([open]){display:none}

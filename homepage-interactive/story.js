@@ -62,12 +62,7 @@ all('.reel-arrow').forEach((b,i)=>{
 ;(()=>{
  const hero=document.querySelector('.lc'),board=hero.querySelector('.lc-board'),scene=hero.querySelector('.lc-scene'),pic=scene.querySelector('.lc-picture'),back=scene.querySelector('.lc-back'),grid=hero.querySelector('dynamic-grid')
  const still=matchMedia('(prefers-reduced-motion:reduce)')
- let openPin,anim=[],intro,token=0,closing=false,auto=true
- function stopIntro(){
-  auto=false
-  intro?.forEach(a=>a.cancel())
-  hero.querySelector('.lc-glimpse')?.remove()
- }
+ let openPin,anim=[],token=0,closing=false
  const asset=pin=>{
   const img=new Image()
   img.alt=pin.ariaLabel||pin.getAttribute('aria-label')
@@ -75,23 +70,7 @@ all('.reel-arrow').forEach((b,i)=>{
   return img
  }
  const pins=[...board.querySelectorAll('a')]
- async function hint(){
-  if(!auto||still.matches||hero.getBoundingClientRect().top<0||document.hidden)return
-  const pin=pins.find(x=>x.ariaLabel==='Nila 02'&&x.offsetWidth)||pins[8]
-  const glimpse=asset(pin)
-  try{await glimpse.decode()}catch{return}
-  if(!auto||still.matches||hero.getBoundingClientRect().top<0||document.hidden)return
-  const box=pin.getBoundingClientRect(),r=hero.getBoundingClientRect(),size=box.width*1.8
-  glimpse.className='lc-glimpse'
-  Object.assign(glimpse.style,{width:size+'px',height:size+'px',left:(box.left-r.left+(box.width-size)/2)+'px',top:(box.top-r.top+(box.height-size)/2)+'px'})
-  hero.append(glimpse)
-  const opts={duration:2450,easing:'ease-in-out'}
-  intro=[glimpse.animate([{opacity:0},{opacity:0,offset:.24},{opacity:.94,offset:.5},{opacity:0,offset:.8},{opacity:0}],opts)]
-  intro[0].onfinish=()=>glimpse.remove()
- }
- if(document.visibilityState==='visible')setTimeout(hint,2000)
- else document.addEventListener('visibilitychange',()=>setTimeout(hint,2000),{once:true})
- const reduced=()=>{stopIntro();anim.forEach(a=>a.finish())}
+ const reduced=()=>{anim.forEach(a=>a.finish())}
  still.addEventListener('change',reduced)
  const stories={
  "Nila 02": "The waning moon in gold, with a single diamond for company.",
@@ -162,7 +141,6 @@ all('.reel-arrow').forEach((b,i)=>{
   },()=>{})
  }
  async function reveal(pin){
-  stopIntro()
   if(scene.open)return
   const request=++token,img=asset(pin)
   pin.setAttribute('aria-busy','true')
@@ -174,11 +152,12 @@ all('.reel-arrow').forEach((b,i)=>{
   scene.classList.toggle('lc-detail',detail)
   scene.style.setProperty('--spot',pin.dataset.detail||'center')
   if(!detail)scene.querySelector('.lc-jewel img').src=pin.dataset.product
-  link.firstChild.nodeValue=detail?'Explore the range ':'View nose pin ' 
+  const action=pin.pathname==='/collections/nila'?'Explore Nila':'Explore the range'
+  link.firstChild.nodeValue=detail?action+' ':'View nose pin '
   scene.querySelector('h2').textContent=img.alt
   scene.querySelector('p').textContent=stories[img.alt]||stories[img.alt.split(' ')[0]]
   link.href=pin.href
-  link.setAttribute('aria-label',detail?'Explore the range':'View '+img.alt+' nose pin')
+  link.setAttribute('aria-label',detail?action:'View '+img.alt+' nose pin')
   scene.showModal()
   scene.getBoundingClientRect()
   scene.classList.add('lc-shown')
