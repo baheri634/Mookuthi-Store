@@ -602,10 +602,41 @@ font-display:auto;font-style:normal;font-weight:100 900;font-stretch:normal;
      selectFilm();s.held=false;s.auto=false;film.muted=true;
      film.play().catch(()=>{s.held=true;s.render()});
    };
+   // Restart before the last frame can linger beyond the video track.
+   let loopTimer;
+   const clearLoop=()=>clearTimeout(loopTimer);
+   function canLoop(){
+     return !document.hidden&&!s.held&&s.ratio>=.25&&(!s.auto||allowAuto())&&
+       (!oneFilm.matches||!states.some(other=>other.ratio>s.ratio));
+   }
+   function scheduleLoop(){
+     clearLoop();
+     if(film.paused||film.seeking||!Number.isFinite(film.duration)||!canLoop())return;
+     const left=film.duration-film.currentTime;
+     if(left<=.1){
+       film.currentTime=0;
+       progress();
+     }else if(left<1){
+       loopTimer=setTimeout(scheduleLoop,Math.max(16,(left-.1)*1000));
+     }
+   }
+   film.addEventListener('timeupdate',scheduleLoop);
+   film.addEventListener('playing',scheduleLoop);
+   film.addEventListener('seeked',scheduleLoop);
+   film.addEventListener('seeking',clearLoop);
+   film.addEventListener('waiting',clearLoop);
+   film.addEventListener('ended',()=>{
+     if(!film.ended||!canLoop())return;
+     film.currentTime=0;
+     film.muted=true;
+     film.play().catch(()=>{s.auto=false;s.held=true;s.render()});
+   });
    film.addEventListener('playing',s.render);
    film.addEventListener('pause',()=>{
      s.render();
+     clearLoop();
      if(s.stops){s.stops--;return}
+     if(film.ended)return;
      s.held=true;s.auto=false;
    });
    film.addEventListener('play',()=>{
