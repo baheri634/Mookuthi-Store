@@ -19,15 +19,22 @@ function setMenu(open){
 const choices=all('.choices button')
 const stories=[one('#story').textContent,
 'In a courtyard, a kolam takes shape one looping line at a time. Here the line turns back on itself in gold.',
-'The patterned tiles of Athangudi in Chettinad find a smaller home here. Look closely at the stars inside the petals.']
+'The patterned tiles of Athangudi in Chettinad find a smaller home here. Look closely at the stars inside the petals.',
+'Kondai takes its name from a hair bun. Here, a circle of coloured stones gathers around a dark centre. Notice how the colours frame it.',
+'Oviyam means painting. A green centre draws the eye first. Then look at the tiny drops of gold just below it.',
+'Look closely at the cluster of diamonds. From a distance, the separate points of light come together like a little flower.',
+'Inspired by the architecture of South Indian temples, this design repeats a single motif around the centre. Follow it all the way round.']
 let current=0
 function show(i){
  current=i
  choices.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  const name=choices[i].textContent
+ one('.pair').classList.toggle('catalogue',i>=3)
+ one('.pair').style.setProperty('--paper',['#faf7f8','#f8f6f7','#faf7f8','#f9fafc'][i]||'#f9f7f8')
  for(const id of ['portrait','piece']){
   const img=one('#'+id)
-  img.src=name.toLowerCase()+(id==='portrait'?'-portrait':'')+'.webp'
+  const portrait=id==='portrait'
+  img.src=name.toLowerCase()+(portrait?'-portrait':'')+(i<3?'.webp':portrait?'.jpg':'.png')
   img.alt=name+(id==='portrait'?' worn on the nose':' gold nose ornament')
   if(!reduce.matches)img.animate([{opacity:.45},{opacity:1}],{duration:380})
  }
@@ -35,9 +42,33 @@ function show(i){
  one('#story').textContent=stories[i]
 }
 choices.forEach((b,i)=>b.onclick=()=>show(i))
-one('.next').onclick=()=>show((current+1)%3)
+one('.next').onclick=()=>show((current+1)%choices.length)
 let start
 one('#portrait').onpointerdown=e=>start=e.clientX
 one('#portrait').onpointerup=e=>{
- if(Math.abs(e.clientX-start)>40)show((current+(start>e.clientX?1:2))%3)
+ if(Math.abs(e.clientX-start)>40)show((current+(start>e.clientX?1:choices.length-1))%choices.length)
 }
+
+const form=one('#appointment'), result=one('#result')
+const day=form.elements.date, phone=form.elements.phone
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date())
+function check(){
+ day.min=today()
+ const digits=phone.value.replace(/[^0-9]/g,'')
+ phone.setCustomValidity(phone.value && (!/^\+?[0-9 ()-]+$/.test(phone.value)||digits.length<7||digits.length>15)?'Enter a phone number with 7 to 15 digits.':'')
+ const slot=form.elements.time
+ const hour=new Date(Date.now()+19800000).getUTCHours()
+ slot.setCustomValidity(day.value===day.min && slot.selectedIndex && slot.selectedIndex+10<=hour?'Choose a later time or another date.':'')
+ result.hidden=true
+}
+check()
+form.addEventListener('input',check)
+form.addEventListener('change',check)
+form.addEventListener('submit',e=>{
+ e.preventDefault()
+ check()
+ if(!form.reportValidity())return
+ result.textContent='Preview complete. Your details passed validation. No booking was made and nothing was sent.'
+ result.hidden=false
+ result.focus()
+})
