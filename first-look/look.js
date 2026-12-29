@@ -74,6 +74,8 @@ form.addEventListener('submit',e=>{
 })
 
 const film = one('.film video')
+film.defaultMuted = film.muted = true
+film.addEventListener('volumechange', () => { if (!film.muted) film.muted = true })
 let inView = false, userPaused = false, autoPlaying = false
 function syncFilm() {
   if (!inView || document.hidden || (reduce.matches && autoPlaying)) {
@@ -111,13 +113,14 @@ function reflectTime() {
   seek.disabled = false
   seek.max = film.duration
   seek.value = film.currentTime
-  seek.setAttribute('aria-valuetext', film.currentTime.toFixed(1)+' of '+film.duration.toFixed(1)+' seconds')
+  const label = Math.round(film.currentTime)+' of '+Math.round(film.duration)+' seconds'
+  if (seek.getAttribute('aria-valuetext') !== label) seek.setAttribute('aria-valuetext', label)
 }
 function toggleFilm() {
   userPaused = !film.paused
   autoPlaying = false
   if (userPaused) film.pause()
-  else film.play().catch(reflectPlayback)
+  else { film.muted = true; film.play().catch(reflectPlayback) }
 }
 playback.addEventListener('click', toggleFilm)
 film.addEventListener('click', toggleFilm)
@@ -129,3 +132,11 @@ for (const event of ['play','pause','ended']) film.addEventListener(event, refle
 for (const event of ['loadedmetadata','durationchange','timeupdate','seeked']) film.addEventListener(event, reflectTime)
 reflectPlayback()
 reflectTime()
+
+seek.addEventListener('keydown', event => {
+  if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return
+  event.preventDefault()
+  const step = ['ArrowLeft','ArrowDown'].includes(event.key) ? -1 : 1
+  film.currentTime = Math.max(0, Math.min(film.duration, film.currentTime + step))
+  reflectTime()
+})
